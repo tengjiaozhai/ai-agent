@@ -1,0 +1,7 @@
+spring:
+  ai:
+    dashscope:
+      api-key: sk-1f612002f98343a6891a6bf27100b282
+      chat:
+        options:
+          model: qwen3-max
