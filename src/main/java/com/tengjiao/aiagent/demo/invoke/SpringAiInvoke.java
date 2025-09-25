@@ -24,6 +24,6 @@ public class SpringAiInvoke implements CommandLineRunner {
         AssistantMessage assistantMessage = dashscopeChatModel.call(new Prompt("你好，我是藤椒"))
                 .getResult()
                 .getOutput();
-        System.out.println(assistantMessage.getText());
+        System.out.println("Spring Ai回复"+assistantMessage.getText());
     }
 }
