@@ -21,6 +21,7 @@ class LoveAppTest {
         Assertions.assertNotNull(answer);
     }
 
+    @Test
     void testChat() {
         String chatId = UUID.randomUUID().toString();
         // 第一轮
