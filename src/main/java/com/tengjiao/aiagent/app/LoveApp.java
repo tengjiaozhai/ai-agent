@@ -9,6 +9,7 @@ import org.springframework.ai.chat.memory.ChatMemoryRepository;
 import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Component;
 
 /**
@@ -50,8 +51,13 @@ public class LoveApp {
      * @return
      */
     public String chat(String message,String chatId) {
-        chatClient.prompt()
+        ChatResponse chatResponse = chatClient.prompt()
                 .user(message)
-                .advisors(spec -> spec.param(ChatMemory.DEFAULT_CONVERSATION_ID,chatId))
+                .advisors(spec -> spec.param(ChatMemory.DEFAULT_CONVERSATION_ID, chatId))
+                .call()
+                .chatResponse();
+        String content = chatResponse.getResult().getOutput().getText();
+        log.info("content: {}", content);
+        return content;
     }
 }
