@@ -12,6 +12,7 @@ import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -69,9 +70,9 @@ public class LoveApp {
     @Resource
     @Qualifier("loadVectorStore")
     private VectorStore loadVectorStore;
-    @Resource
-    @Qualifier("pgVectorVectorStore")
-    private VectorStore pgVectorVectorStore;
+//    @Resource
+//    @Qualifier("pgVectorVectorStore")
+//    private VectorStore pgVectorVectorStore;
 
     /**
      * 带向量检索的聊天
@@ -86,8 +87,8 @@ public class LoveApp {
                 .user(message)
                 .advisors(spec -> spec.param(ChatMemory.DEFAULT_CONVERSATION_ID, chatId))
                 .advisors(new MyLoggerAdvisor())
-//            .advisors(new QuestionAnswerAdvisor(vectorStore))
-                .advisors(new QuestionAnswerAdvisor(pgVectorVectorStore))
+                .advisors(new QuestionAnswerAdvisor(loadVectorStore))
+//                .advisors(new QuestionAnswerAdvisor(pgVectorVectorStore))
                 .call()
                 .chatResponse();
         String content = chatResponse.getResult().getOutput().getText();
@@ -112,6 +113,29 @@ public class LoveApp {
                 .advisors(spec -> spec.param(ChatMemory.DEFAULT_CONVERSATION_ID, chatId))
                 .advisors(new MyLoggerAdvisor())
                 .advisors(loveAppRagCloudAdvisor)
+                .call()
+                .chatResponse();
+        String content = chatResponse.getResult().getOutput().getText();
+        log.info("content：{}", content);
+        return content;
+    }
+
+    @Resource
+    private ToolCallback[] allTools;
+    /**
+     * 使用tools工具的聊天
+     *
+     * @param message 聊天内容
+     * @param chatId  会话id
+     * @return 聊天内容
+     */
+    public String doChatWithTools(String message, String chatId) {
+        ChatResponse chatResponse = chatClient
+                .prompt()
+                .user(message)
+                .advisors(spec -> spec.param(ChatMemory.DEFAULT_CONVERSATION_ID, chatId))
+                .advisors(new MyLoggerAdvisor())
+                .toolCallbacks(allTools)
                 .call()
                 .chatResponse();
         String content = chatResponse.getResult().getOutput().getText();

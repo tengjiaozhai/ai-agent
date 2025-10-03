@@ -16,3 +16,7 @@ spring:
     username: tengjiao
     password: Lcx20001201
     driver-class-name: org.postgresql.Driver
+
+
+search:
+  api-key: 6F36St83vj7e5xV8Z9xYy24j
