@@ -20,6 +20,10 @@ spring:
         version: 1.0.0
         request-timeout: 30s
         type: ASYNC  # or ASYNC for reactive applications
+#        sse:
+#          connections:
+#            amap-maps:
+#              url: http://localhost:8127    # MCP 服务的基础 URL
   datasource:
     url: jdbc:postgresql://rm-cn-0w74go3ai0004vuo.rwlb.rds.aliyuncs.com/ai-agent
     username: tengjiao

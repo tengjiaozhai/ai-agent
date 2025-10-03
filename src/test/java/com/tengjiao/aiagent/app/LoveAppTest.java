@@ -84,4 +84,13 @@ class LoveAppTest {
         Assertions.assertNotNull(answer);
         System.out.println(answer);
     }
+
+    @Test
+    void doChatWithImageSearch() {
+        String chatId = UUID.randomUUID().toString();
+        String message = "帮我找一些小金毛的照片";
+        String answer = loveApp.doChatWithMCP(message, chatId);
+        Assertions.assertNotNull(answer);
+        System.out.println(answer);
+    }
 }
