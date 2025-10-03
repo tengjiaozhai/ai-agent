@@ -75,4 +75,13 @@ class LoveAppTest {
         Assertions.assertNotNull(answer);
         System.out.println(answer);
     }
+
+    @Test
+    void doChatWithMCP() {
+        String chatId = UUID.randomUUID().toString();
+        String message = "我的另一半居住在南京浦口区大学城内，请帮我找到五公里内适合约会的地点";
+        String answer = loveApp.doChatWithMCP(message, chatId);
+        Assertions.assertNotNull(answer);
+        System.out.println(answer);
+    }
 }
