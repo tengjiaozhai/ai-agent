@@ -5,3 +5,14 @@ spring:
       chat:
         options:
           model: qwen3-max
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1536
+        max-document-batch-size: 10000 # Optional: Maximum number of documents per batch
+  datasource:
+    url: jdbc:postgresql://rm-cn-0w74go3ai0004vuo.rwlb.rds.aliyuncs.com/ai-agent
+    username: tengjiao
+    password: Lcx20001201
+    driver-class-name: org.postgresql.Driver
