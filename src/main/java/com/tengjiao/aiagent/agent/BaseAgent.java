@@ -7,9 +7,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * 抽象基础代理类，用于管理代理状态和执行流程
@@ -101,5 +104,76 @@ public abstract class BaseAgent {
      */
     protected void cleanup() {
         // 清理资源
+    }
+
+    public SseEmitter runStream(String userPrompt) {
+        // 创建一个超时时间较长的 SseEmitter
+        SseEmitter sseEmitter = new SseEmitter(300000L); // 5 分钟超时
+        CompletableFuture.runAsync(() -> {
+            try {
+                // 基础校验
+                if (this.state != AgentState.IDLE){
+                    sseEmitter.send("Error executing agent: " + "Cannot run agent from state： "+this.state);
+                    sseEmitter.complete();
+                    return;
+                }
+                if (StrUtil.isBlank(userPrompt)){
+                    sseEmitter.send("Error executing agent: " + "User prompt cannot be empty");
+                    sseEmitter.complete();
+                    return;
+                }
+                // 执行更改状态
+                this.state = AgentState.RUNNING;
+                // 记录消息上下文
+                messageList.add(new UserMessage(userPrompt));
+                // 保存结果列表
+                List<String> resultList = new ArrayList<>();
+                // 执行循环
+                for (int i = 0; i < maxSteps && state != AgentState.FINISHED; i++) {
+                    int stepNumber = i + 1;
+                    currentStep = stepNumber;
+                    log.info("Executing Step {}", stepNumber);
+                    // 但不执行
+                    String stepResult = step();
+                    String result = "Step " + stepNumber + ": " + stepResult;
+                    resultList.add(result);
+                    sseEmitter.send(result);
+                }
+                // 检查是否超出限制
+                if (currentStep >= maxSteps) {
+                    this.state = AgentState.FINISHED;
+                    resultList.add("Terminated: Reach max steps ("+maxSteps+")");
+                    sseEmitter.send("执行结束：达到最大步骤（\" + maxSteps + \"）");
+                }
+                sseEmitter.complete();
+            } catch (Exception e) {
+                state = AgentState.ERROR;
+                log.error("Error executing agent: " + e.getMessage(), e);
+                try {
+                    sseEmitter.send("执行错误：" + e.getMessage());
+                    sseEmitter.complete();
+                } catch (IOException ex) {
+                    sseEmitter.completeWithError(ex);
+                }
+            } finally {
+                cleanup();
+            }
+        });
+
+        // 设置超时回调
+        sseEmitter.onTimeout(() -> {
+            this.state = AgentState.ERROR;
+            this.cleanup();
+            log.warn("SSE connection timeout");
+        });
+        // 设置完成回调
+        sseEmitter.onCompletion(() -> {
+            if (this.state == AgentState.RUNNING) {
+                this.state = AgentState.FINISHED;
+            }
+            this.cleanup();
+            log.info("SSE connection completed");
+        });
+        return sseEmitter;
     }
 }

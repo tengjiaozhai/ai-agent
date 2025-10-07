@@ -17,6 +17,7 @@ import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 
 /**
  *
@@ -166,5 +167,27 @@ public class LoveApp {
         String content = chatResponse.getResult().getOutput().getText();
         log.info("content：{}", content);
         return content;
+    }
+
+
+    /**
+     * 流式输出
+     *
+     * @param message 聊天内容
+     * @param chatId  会话id
+     * @return 聊天内容
+     */
+    public Flux<String> doChatStream(String message, String chatId) {
+        return chatClient
+                .prompt()
+                .user(message)
+                .advisors(spec -> spec.param(ChatMemory.DEFAULT_CONVERSATION_ID, chatId))
+                .advisors(new MyLoggerAdvisor())
+                .advisors(loveAppRagCloudAdvisor)
+                .toolCallbacks(allTools)
+                .toolCallbacks(toolCallbackProvider)
+                .stream()
+                .content();
+
     }
 }
