@@ -54,7 +54,7 @@ public class AiController {
      * @param chatId  会话id
      * @return SSE
      */
-    @GetMapping(value = "/love_app/chat/sse_emitter",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping(value = "/love_app/chat/sse_emitter")
     public SseEmitter doChatWithLoveAppSSeEmitter(String message, String chatId) {
         // 创建一个超时时间较长的SseEmitter
         SseEmitter sseEmitter = new SseEmitter(180000L);
