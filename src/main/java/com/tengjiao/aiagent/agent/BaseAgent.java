@@ -35,7 +35,7 @@ public abstract class BaseAgent {
 
     // 执行步骤控制
     private int currentStep = 0;
-    private int maxSteps = 0;
+    private int maxSteps = 10;
 
     // LLM 模型
     private ChatClient chatClient;

@@ -26,7 +26,7 @@ public class LangChainAiInvoke implements CommandLineRunner {
             .apiKey(apiKey)
             .modelName("qwen3-max")
             .build();
-        String chat = qwenChatModel.chat("你好，我是藤椒, 你有什么能为我做的吗？");
-        System.out.println("LangChain4j回复"+chat);
+//        String chat = qwenChatModel.chat("你好，我是藤椒, 你有什么能为我做的吗？");
+//        System.out.println("LangChain4j回复"+chat);
     }
 }
