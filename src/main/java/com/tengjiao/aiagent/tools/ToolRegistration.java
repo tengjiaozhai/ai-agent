@@ -26,7 +26,8 @@ public class ToolRegistration {
                 new ResourceDownloadTool(),
                 new PdfGenerationTool(),
                 new FileOperationTool(),
-                new WebSearchTool(searchApiKey)
+                new WebSearchTool(searchApiKey),
+                new TerminateTool()
         );
     }
 }
