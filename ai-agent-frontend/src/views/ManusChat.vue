@@ -140,6 +140,9 @@ const formatTime = () => {
 
 // 格式化AI返回的数据
 const formatAIResponse = (rawData) => {
+  console.log('开始格式化，原始数据长度：', rawData.length)
+  console.log('原始数据前200字符：', rawData.substring(0, 200))
+  
   // 过滤掉不需要显示的内容
   const lines = rawData.split('\n')
   const filteredLines = []
@@ -150,14 +153,22 @@ const formatAIResponse = (rawData) => {
     // 跳过空行
     if (!trimmedLine) continue
     
-    // 跳过 Step 信息
-    if (trimmedLine.startsWith('data:Step')) continue
+    // 跳过任务结束信息（精确匹配）
+    if (trimmedLine.includes('doTerminate') && trimmedLine.includes('任务结束')) {
+      console.log('跳过任务结束信息：', trimmedLine)
+      filteredLines.push(trimmedLine)
+      continue
+    }
     
-    // 跳过任务结束信息
-    if (trimmedLine.includes('任务结束') || trimmedLine.includes('doTerminate')) continue
-    
-    // 跳过 Error 信息
-    if (trimmedLine.includes('Error') || trimmedLine.includes('error')) continue
+    // 处理 Step 信息（提取实际内容）- 支持两种格式
+    // 格式1: data:Step 1: 内容
+    // 格式2: Step 1: 内容
+    const stepMatch = trimmedLine.match(/^(?:data:)?Step \d+: (.+)/)
+    if (stepMatch && stepMatch[1]) {
+      console.log('提取 Step 内容：', stepMatch[1].substring(0, 100))
+      filteredLines.push(stepMatch[1])
+      continue
+    }
     
     // 提取实际内容（移除 data: 前缀）
     let content = trimmedLine
@@ -166,11 +177,15 @@ const formatAIResponse = (rawData) => {
     }
     
     if (content) {
+      console.log('添加普通内容：', content.substring(0, 50))
       filteredLines.push(content)
     }
   }
   
-  return filteredLines.join('\n')
+  console.log('格式化完成，共', filteredLines.length, '行')
+  const result = filteredLines.join('\n\n')
+  console.log('最终结果长度：', result.length)
+  return result
 }
 
 // 发送消息
@@ -217,8 +232,21 @@ const sendMessage = async () => {
       // onError
       (error) => {
         console.error('聊天错误：', error)
-        // 如果已经接收到部分内容，保留已有内容
-        if (!messages.value[aiMessageIndex].content) {
+        console.log('当前内容长度：', messages.value[aiMessageIndex].content.length)
+        console.log('rawBuffer 长度：', rawBuffer.length)
+        
+        // 确保最后一次格式化的内容被保留
+        if (rawBuffer) {
+          const formatted = formatAIResponse(rawBuffer)
+          if (formatted) {
+            messages.value[aiMessageIndex].content = formatted
+          }
+        }
+        
+        // 如果已经接收到部分内容，保留已有内容并追加错误信息
+        if (messages.value[aiMessageIndex].content) {
+          messages.value[aiMessageIndex].content += '\n\n❌ 后续处理出错：' + error.message
+        } else {
           messages.value[aiMessageIndex].content = '❌ 连接失败，请检查后端服务是否正常运行'
         }
         isLoading.value = false
@@ -226,6 +254,17 @@ const sendMessage = async () => {
       },
       // onComplete
       () => {
+        console.log('连接完成，当前内容长度：', messages.value[aiMessageIndex].content.length)
+        console.log('rawBuffer 长度：', rawBuffer.length)
+        
+        // 确保最后一次格式化的内容被保留
+        if (rawBuffer) {
+          const formatted = formatAIResponse(rawBuffer)
+          if (formatted) {
+            messages.value[aiMessageIndex].content = formatted
+          }
+        }
+        
         // 如果没有接收到任何内容，显示提示
         if (!messages.value[aiMessageIndex].content) {
           messages.value[aiMessageIndex].content = '（未收到回复）'

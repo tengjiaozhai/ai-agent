@@ -12,6 +12,7 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.Objects;
 
 /**
@@ -37,7 +38,14 @@ public class PdfGenerationTool {
             Document document = new Document(pdfDocument);
             // 假设你把字体文件放在 resources/fonts/ 目录下，打包后能通过这个路径读取
             // 例如：resources/fonts/SourceHanSansCN-Regular.otf
-            String fontPath = Objects.requireNonNull(this.getClass().getResource("/fonts/SourceHanSansCN-Regular.otf")).getPath();
+            String resourcePath = "font/SourceHanSansSC-Regular.otf";
+
+// 取得 URL
+            URL url = getClass().getClassLoader().getResource(resourcePath);
+            if (url == null) {
+                return "not found font file path for generate pdf";
+            }
+            String fontPath = url.getPath();  // 可能是文件系统路径或 jar 内部路径String fontPath = Objects.requireNonNull(this.getClass().getResource("/fonts/SourceHanSansCN-Regular.otf")).getPath();
             // 或者如果在 classpath 下，可以用 this.getClass().getResource(...) 来定位
 
             // 使用 itext 的 FontProgramFactory 与 PdfFontFactory 来加载字体

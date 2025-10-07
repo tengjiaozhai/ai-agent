@@ -72,7 +72,18 @@ const formattedContent = computed(() => {
     '<a href="$1" target="_blank" class="content-link">🔗 $1</a>'
   )
   
-  // 7. 尝试渲染 Markdown
+  // 7. 错误信息高亮（红色背景）
+  content = content.replace(
+    /(Error [^"\n]+)/g,
+    '<span class="error-inline">⚠️ $1</span>'
+  )
+  
+  // 8. 成功信息高亮（绿色背景）
+  content = content.replace(
+    /(successfully|成功)/gi,
+    '<span class="success-inline">✅ $1</span>'
+  )
+  
   try {
     content = marked.parse(content)
   } catch (e) {
@@ -284,14 +295,37 @@ const escapeHtml = (text) => {
   margin: 1.5rem 0;
 }
 
-/* 强调样式 */
-.formatted-content :deep(strong) {
-  color: #2d3748;
-  font-weight: 700;
+/* 错误信息样式 - 块级 */
+.formatted-content :deep(.error-message) {
+  background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+  border: 2px solid #e53e3e;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  color: #c53030;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(229, 62, 62, 0.2);
+  border-left: 4px solid #e53e3e;
 }
 
-.formatted-content :deep(em) {
-  color: #4a5568;
-  font-style: italic;
+/* 错误信息样式 - 行内 */
+.formatted-content :deep(.error-inline) {
+  background: #fed7d7;
+  color: #c53030;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+  border: 1px solid #fc8181;
+}
+
+/* 成功信息样式 - 行内 */
+.formatted-content :deep(.success-inline) {
+  background: #c6f6d5;
+  color: #22543d;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+  border: 1px solid #68d391;
 }
 </style>
