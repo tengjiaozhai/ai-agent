@@ -1,35 +1,46 @@
 spring:
-  ai:
-    dashscope:
-      api-key: sk-1f612002f98343a6891a6bf27100b282
-      chat:
-        options:
-          model: qwen3-max
-    vectorstore:
-      pgvector:
-        index-type: HNSW
-        distance-type: COSINE_DISTANCE
-        dimensions: 1536
-        max-document-batch-size: 10000 # Optional: Maximum number of documents per batch
-    mcp:
-      client:
-        stdio:
-          servers-configuration: classpath:mcp-servers.json
-        enabled: true
-        name: my-mcp-client
-        version: 1.0.0
-        request-timeout: 30s
-        type: ASYNC  # or ASYNC for reactive applications
-#        sse:
-#          connections:
-#            amap-maps:
-#              url: http://localhost:8127    # MCP 服务的基础 URL
-  datasource:
-    url: jdbc:postgresql://rm-cn-0w74go3ai0004vuo.rwlb.rds.aliyuncs.com/ai-agent
-    username: tengjiao
-    password: Lcx20001201
-    driver-class-name: org.postgresql.Driver
+    ai:
+        dashscope:
+            api-key: sk-1f612002f98343a6891a6bf27100b282
+            chat:
+                options:
+                    model: qwen3-max
+        vectorstore:
+            pgvector:
+                index-type: HNSW
+                distance-type: COSINE_DISTANCE
+                dimensions: 1536
+                max-document-batch-size: 10000 # Optional: Maximum number of documents per batch
+        mcp:
+            client:
+                stdio:
+                    servers-configuration: classpath:mcp-servers.json
+                enabled: true
+                name: my-mcp-client
+                version: 1.0.0
+                request-timeout: 30s
+                type: ASYNC  # or ASYNC for reactive applications
+    #        sse:
+    #          connections:
+    #            amap-maps:
+    #              url: http://localhost:8127    # MCP 服务的基础 URL
+    datasource:
+        url: jdbc:postgresql://rm-cn-0w74go3ai0004vuo.rwlb.rds.aliyuncs.com/ai-agent
+        username: tengjiao
+        password: Lcx20001201
+        driver-class-name: org.postgresql.Driver
 
 
 search:
-  api-key: 6F36St83vj7e5xV8Z9xYy24j
+    api-key: 6F36St83vj7e5xV8Z9xYy24j
+
+#企业微信配置
+wechat:
+    corpId: ww6f00b774de88c67b
+    secret: G5rLIhVMFMYCZNG9h9v6nGf3ZL9k31exvNOimNg3GlA
+    agentId: 1000002
+    webhook: fec5c769-5861-4d7a-9f20-6f2a8d7566ca
+    access-token-url: https://qyapi.weixin.qq.com/cgi-bin/gettoken
+    department-list-url: https://qyapi.weixin.qq.com/cgi-bin/department/list
+    department-members-url: https://qyapi.weixin.qq.com/cgi-bin/user/simplelist
+    webhook-send-url: https://qyapi.weixin.qq.com/cgi-bin/webhook/send

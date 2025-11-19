@@ -1,7 +1,9 @@
 package com.tengjiao.aiagent.controller;
 
 import com.tengjiao.aiagent.agent.ZhaiManus;
+import com.tengjiao.aiagent.app.IndexApp;
 import com.tengjiao.aiagent.app.LoveApp;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.tool.ToolCallback;
@@ -21,16 +23,17 @@ import reactor.core.publisher.Flux;
  */
 @RestController
 @RequestMapping("/ai")
+@Tag(name = "ai服务", description = "ai服务")
 public class AiController {
 
     @Resource
     private LoveApp loveApp;
-
     @Resource
     private ToolCallback[] allTools;
-
     @Resource
     private ChatModel dashscopeChatModel;
+    @Resource
+    private IndexApp indexApp;
 
     @GetMapping("/love_app/chat/sync")
     public String doChatWithLoveAppSync(String message, String chatId) {
@@ -73,5 +76,10 @@ public class AiController {
     public SseEmitter doChatWithManus(String message) {
         ZhaiManus zhaiManus = new ZhaiManus(allTools, dashscopeChatModel);
         return zhaiManus.runStream(message);
+    }
+
+    @GetMapping("/index/chat")
+    public SseEmitter doChatWithIndex(String message, String chatId) {
+        return indexApp.runStream(message,chatId);
     }
 }
