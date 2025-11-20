@@ -4,6 +4,11 @@ import com.tengjiao.aiagent.service.QiWeiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import com.tengjiao.aiagent.entity.QiWeiCallback;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,9 +26,21 @@ public class QiWeiController {
     @Resource
     private QiWeiService qiWeiService;
 
-    @RequestMapping("/getToken")
+    @GetMapping("/getToken")
     @Operation(summary = "获取token")
     public String getToken() {
         return qiWeiService.getToken();
+    }
+
+    @Operation(summary = "获取消息")
+    @GetMapping("/getMsg")
+    public String getMsg() {
+        return "getMsg";
+    }
+
+    @Operation(summary = "企微客服回调")
+    @PostMapping(value = "/callback", consumes = {MediaType.APPLICATION_XML_VALUE, MediaType.TEXT_XML_VALUE})
+    public String callback(@RequestBody QiWeiCallback callback) {
+        return qiWeiService.handleCallback(callback);
     }
 }
