@@ -1,5 +1,8 @@
 package com.tengjiao.aiagent.controller;
 
+import com.tengjiao.aiagent.entity.QiWeiKfRequest;
+import com.tengjiao.aiagent.entity.QiWeiSendMsgRequest;
+import com.tengjiao.aiagent.entity.QiWeiSyncMsgResponse;
 import com.tengjiao.aiagent.service.QiWeiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,5 +45,17 @@ public class QiWeiController {
     @PostMapping(value = "/callback", consumes = {MediaType.APPLICATION_XML_VALUE, MediaType.TEXT_XML_VALUE})
     public String callback(@RequestBody QiWeiCallback callback) {
         return qiWeiService.handleCallback(callback);
+    }
+
+    @Operation(summary = "发送消息")
+    @PostMapping("/sendMsg")
+    public QiWeiSyncMsgResponse sendMsg(@RequestBody QiWeiSendMsgRequest msg) {
+        return qiWeiService.sendMsg(msg);
+    }
+
+    @Operation(summary = "获取客服列表")
+    @PostMapping("/getKfList")
+    public QiWeiSyncMsgResponse getKfList(@RequestBody QiWeiKfRequest request) {
+        return qiWeiService.getKfList(request);
     }
 }

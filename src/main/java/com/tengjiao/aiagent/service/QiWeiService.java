@@ -1,8 +1,6 @@
 package com.tengjiao.aiagent.service;
 
-import com.tengjiao.aiagent.entity.QiWeiCallback;
-import com.tengjiao.aiagent.entity.QiWeiSyncMsgRequest;
-import com.tengjiao.aiagent.entity.QiWeiSyncMsgResponse;
+import com.tengjiao.aiagent.entity.*;
 
 /**
  * 企微服务
@@ -33,4 +31,19 @@ public interface QiWeiService {
      * @return 消息列表
      */
     QiWeiSyncMsgResponse syncMsg(QiWeiSyncMsgRequest request);
+
+    /**
+     * 发送消息
+     *
+     * @param msg 消息内容
+     * @return 发送结果
+     */
+    QiWeiSyncMsgResponse sendMsg(QiWeiSendMsgRequest msg);
+
+    /**
+     * 获取客服列表
+     *
+     * @return 客服列表
+     */
+    QiWeiSyncMsgResponse getKfList(QiWeiKfRequest request);
 }

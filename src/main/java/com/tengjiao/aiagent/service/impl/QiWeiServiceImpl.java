@@ -5,9 +5,7 @@ import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.tengjiao.aiagent.config.QiWeiConfig;
-import com.tengjiao.aiagent.entity.QiWeiCallback;
-import com.tengjiao.aiagent.entity.QiWeiSyncMsgRequest;
-import com.tengjiao.aiagent.entity.QiWeiSyncMsgResponse;
+import com.tengjiao.aiagent.entity.*;
 import com.tengjiao.aiagent.service.QiWeiService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +23,8 @@ public class QiWeiServiceImpl implements QiWeiService {
     @Resource
     private QiWeiConfig qiWeiConfig;
 
+    private String token = "";
+
     @Override
     public String getToken() {
         String url = qiWeiConfig.getAccessTokenUrl() + "?corpid=" + qiWeiConfig.getCorpId() + "&corpsecret=" + qiWeiConfig.getSecret();
@@ -32,7 +32,8 @@ public class QiWeiServiceImpl implements QiWeiService {
         Validate.isTrue(response != null, "获取token失败");
         JSONObject jsonObject = JSON.parseObject(response);
         if (jsonObject.getInteger("errcode") == 0) {
-            return jsonObject.getString("access_token");
+            token = jsonObject.getString("access_token");
+            return token;
         }
         throw new RuntimeException("获取token失败: " + response);
     }
@@ -55,13 +56,33 @@ public class QiWeiServiceImpl implements QiWeiService {
         String response = HttpUtil.post(url, json);
         log.info("同步消息结果: {}", response);
         QiWeiSyncMsgResponse syncMsgResponse = JSON.parseObject(response, QiWeiSyncMsgResponse.class);
-        
+
         if (syncMsgResponse != null && syncMsgResponse.getMsgList() != null) {
             for (QiWeiSyncMsgResponse.QiWeiMsg msg : syncMsgResponse.getMsgList()) {
                 processMessage(msg, token);
             }
         }
-        
+
+        return syncMsgResponse;
+    }
+
+    @Override
+    public QiWeiSyncMsgResponse sendMsg(QiWeiSendMsgRequest msg) {
+        String url = "https://qyapi.weixin.qq.com/cgi-bin/kf/send_msg?access_token=" + token;
+        String json = JSON.toJSONString(msg);
+        String response = HttpUtil.post(url, json);
+        log.info("同步消息结果: {}", response);
+        QiWeiSyncMsgResponse syncMsgResponse = JSON.parseObject(response, QiWeiSyncMsgResponse.class);
+        return syncMsgResponse;
+    }
+
+    @Override
+    public QiWeiSyncMsgResponse getKfList(QiWeiKfRequest request) {
+        String url = "https://qyapi.weixin.qq.com/cgi-bin/kf/account/list?access_token=" + token;
+        String json = JSON.toJSONString(request);
+        String response = HttpUtil.post(url, json);
+        log.info("同步消息结果: {}", response);
+        QiWeiSyncMsgResponse syncMsgResponse = JSON.parseObject(response, QiWeiSyncMsgResponse.class);
         return syncMsgResponse;
     }
 

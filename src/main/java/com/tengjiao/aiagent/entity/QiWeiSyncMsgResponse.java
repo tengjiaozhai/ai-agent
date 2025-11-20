@@ -24,6 +24,12 @@ public class QiWeiSyncMsgResponse {
     @JsonProperty("msg_list")
     private List<QiWeiMsg> msgList;
 
+    /**
+     * 消息id
+     */
+    @JsonProperty("msgid")
+    private String msgId;
+
     @Data
     public static class QiWeiMsg {
         private String msgid;
@@ -84,5 +90,25 @@ public class QiWeiSyncMsgResponse {
         private Float longitude;
         private String name;
         private String address;
+    }
+
+    /**
+     * 客服信息
+     */
+    @Data
+    public static class KfInfo {
+        /**
+         * 客服id
+         */
+        @JsonProperty("open_kfid")
+        private String openKfId;
+        /**
+         * 头像
+         */
+        private String avatar;
+        /**
+         * 名称
+         */
+        private String name;
     }
 }
